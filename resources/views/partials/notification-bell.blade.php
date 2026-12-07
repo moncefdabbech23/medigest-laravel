@@ -1,13 +1,12 @@
 {{-- resources/views/partials/notification-bell.blade.php
-     La personne A l'affiche dans l'en-tête avec @includeIf('partials.notification-bell') (étape A15). --}}
+     Cloche des notifications (style du template MediGest V2). Affichée dans l'en-tête avec @includeIf (étape A15). --}}
 @auth
     @php($unread = auth()->user()->userNotifications()->where('is_read', false)->count())
-    <a href="{{ route('notification.index') }}" class="btn-outline relative !px-3" aria-label="Notifications
-        ({{ $unread }} non lues)">
-        
+    <a href="{{ route('notification.index') }}" class="glass relative grid size-11 place-items-center rounded-full"
+       aria-label="Notifications ({{ $unread }} non lues)">
+        <i data-lucide="bell" class="size-5"></i>
         @if ($unread > 0)
-            <span class="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full
-                bg-rose-500 text-[10px] font-bold text-white shadow">
+            <span class="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-[#fb923c] text-[10px] font-bold text-white ring-2 ring-white">
                 {{ $unread > 9 ? '9+' : $unread }}
             </span>
         @endif

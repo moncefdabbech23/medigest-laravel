@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\City;
 use App\Models\Doctor;
+use App\Models\Patient;
 use App\Models\Specialty;
 
 class HomeController extends Controller
@@ -25,6 +26,13 @@ class HomeController extends Controller
         // Listes du formulaire de recherche
         $cities = City::orderBy('name')->get();
 
-        return view('home', compact('specialties', 'doctors', 'cities'));
+        // Chiffres affichés sur la page d'accueil (compteurs animés)
+        $stats = [
+            'doctors'     => Doctor::where('is_validated', true)->count(),
+            'patients'    => Patient::count(),
+            'specialties' => $specialties->count(),
+        ];
+
+        return view('home', compact('specialties', 'doctors', 'cities', 'stats'));
     }
 }

@@ -61,7 +61,11 @@ Route::middleware(['auth', 'role:patient'])->group(function () {
 
 // ===================== Espace médecin (médecins connectés) =====================
 Route::middleware(['auth', 'role:doctor'])->prefix('doctor')->name('doctor.')->group(function () {
-    // --- Personne A (A16) : /doctor/availabilities ---
+    // --- Personne A (A16) : /doctor/availabilities, /doctor/profile ---
+    Route::get('/availabilities', [DoctorAvailabilityController::class, 'edit'])->name('availability.edit');
+    Route::put('/availabilities', [DoctorAvailabilityController::class, 'update'])->name('availability.update');
+    Route::get('/profile', [DoctorProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [DoctorProfileController::class, 'update'])->name('profile.update');
 
     // --- Personne B (B14, B15) : /doctor/appointments, consultations, dossiers, fichiers ---
     Route::get('/appointments', [DoctorAppointmentController::class, 'index'])->name('appointment.index');
@@ -78,6 +82,25 @@ Route::middleware(['auth', 'role:doctor'])->prefix('doctor')->name('doctor.')->g
         'updateLabTest'])->name('lab-test.update');      // B15
     Route::patch('/radiologies/{radiology}', [MedicalFileController::class,
         'updateRadiology'])->name('radiology.update'); // B15
+
+    // --- Le médecin ajoute / supprime un rendez-vous ---
+    Route::get('/appointments/create', [DoctorAppointmentController::class, 'create'])->name('appointment.create');
+    Route::post('/appointments', [DoctorAppointmentController::class, 'store'])->name('appointment.store');
+    Route::delete('/appointments/{appointment}', [DoctorAppointmentController::class, 'destroy'])->name('appointment.destroy');
+
+    // --- Modifier / déplacer un rendez-vous (même après acceptation) ---
+    Route::get('/appointments/{appointment}/reschedule', [DoctorAppointmentController::class, 'editSchedule'])->name('appointment.reschedule');
+    Route::patch('/appointments/{appointment}/reschedule', [DoctorAppointmentController::class, 'reschedule'])->name('appointment.reschedule.update');
+
+    // --- CRUD consultation : ordonnance, analyses, radios ---
+    Route::get('/consultations', [ConsultationController::class, 'index'])->name('consultation.index');
+    Route::get('/consultations/{consultation}/edit', [ConsultationController::class, 'edit'])->name('consultation.edit');
+    Route::put('/consultations/{consultation}', [ConsultationController::class, 'update'])->name('consultation.update');
+    Route::delete('/consultations/{consultation}/prescription', [ConsultationController::class, 'destroyPrescription'])->name('prescription.destroy');
+    Route::post('/consultations/{consultation}/lab-tests', [MedicalFileController::class, 'storeLabTest'])->name('lab-test.store');
+    Route::delete('/lab-tests/{labTest}', [MedicalFileController::class, 'destroyLabTest'])->name('lab-test.destroy');
+    Route::post('/consultations/{consultation}/radiologies', [MedicalFileController::class, 'storeRadiology'])->name('radiology.store');
+    Route::delete('/radiologies/{radiology}', [MedicalFileController::class, 'destroyRadiology'])->name('radiology.destroy');
 });
 
 // ===================== Back-office (admin connecté) =====================
@@ -93,6 +116,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // --- Personne B ---
     Route::resource('patients', AdminPatientController::class)->names('patient');          // B6
+    Route::get('patients/{patient}/record', [MedicalRecordController::class, 'forAdmin'])->name('patient.record');
 });
 
 // ===================== Tous les utilisateurs connectés =====================
@@ -103,28 +127,4 @@ Route::middleware('auth')->group(function () {
         'markAllRead'])->name('notification.read');
     Route::get('/prescriptions/{prescription}', [PrescriptionController::class,
         'show'])->name('prescription.show');
-
-    // ---------- TEMPORAIRE : routes de la partie 2 ----------
-    // Elles seront SUPPRIMÉES par A16 (horaires), B13 (patient) et B14 (médecin).
-   
-
-    Route::get('/doctors/{doctor}/book', [AppointmentController::class, 'create'])->name('appointment.create');                          // B7
-    Route::post('/doctors/{doctor}/book', [AppointmentController::class, 'store'])->name('appointment.store');                           // B7
-    Route::get('/patients/{patient}/appointments', [PatientAppointmentController::class, 'index'])->name('patient.appointment.index');   // B8
-    Route::get('/appointments/{appointment}/edit', [PatientAppointmentController::class, 'edit'])->name('appointment.edit');             // B8
-    Route::put('/appointments/{appointment}', [PatientAppointmentController::class, 'update'])->name('appointment.update');              // B8
-    Route::patch('/appointments/{appointment}/cancel', [PatientAppointmentController::class, 'cancel'])->name('appointment.cancel');     // B8
-    Route::get('/doctors/{doctor}/appointments', [DoctorAppointmentController::class, 'index'])->name('doctor.appointment.index');       // B9
-    Route::patch('/appointments/{appointment}/status', [DoctorAppointmentController::class, 'updateStatus'])->name('appointment.status'); // B9
-    Route::get('/appointments/{appointment}/consultation/create', [ConsultationController::class, 'create'])->name('consultation.create'); // B10
-    Route::post('/appointments/{appointment}/consultation', [ConsultationController::class, 'store'])->name('consultation.store');        // B10
-    Route::get('/patients/{patient}/record', [MedicalRecordController::class, 'show'])->name('patient.record');                           // B11
-    Route::get('/prescriptions/{prescription}', [PrescriptionController::class, 'show'])->name('prescription.show');                      // B12
-    Route::get('/users/{user}/notifications', [NotificationController::class, 'index'])->name('notification.index');                      // B12
-    Route::post('/users/{user}/notifications/read', [NotificationController::class, 'markAllRead'])->name('notification.read');           // B12
 });
-    // --- Personne A (A16) ---
-    Route::get('/availabilities', [DoctorAvailabilityController::class, 'edit'])->name('availability.edit');
-    Route::put('/availabilities', [DoctorAvailabilityController::class, 'update'])->name('availability.update');
-    Route::get('/profile', [DoctorProfileController::class, 'edit'])->name('profile.edit');
-    Route::put('/profile', [DoctorProfileController::class, 'update'])->name('profile.update');

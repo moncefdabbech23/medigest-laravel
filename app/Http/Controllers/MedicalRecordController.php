@@ -18,6 +18,11 @@ class MedicalRecordController extends Controller
         abort_unless($doctor->appointments()->where('patient_id', $patient->id)->exists(), 403);
         return $this->render($patient, true);
     }
+    // /admin/patients/{patient}/record : l'administrateur consulte un dossier (lecture seule)
+    public function forAdmin(Patient $patient)
+    {
+        return $this->render($patient, false);
+    }
     private function render(Patient $patient, bool $canEdit)
     {
         $patient->load('user');

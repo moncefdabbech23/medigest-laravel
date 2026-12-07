@@ -1,4 +1,4 @@
-<footer class="no-print mt-20 bg-slate-950/90 px-5 py-10 text-slate-400">
+<footer class="glass-dark no-print mx-3 mb-3 mt-20 rounded-[2rem] px-5 py-10 text-white/60 sm:mx-auto sm:max-w-6xl">
     <div class="mx-auto flex max-w-6xl flex-col justify-between gap-6 sm:flex-row sm:items-center">
         <div>
             @include('partials.logo', ['dark' => true])

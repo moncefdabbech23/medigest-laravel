@@ -17,7 +17,19 @@ class Appointment extends Model
         'cancelled' => 'Annulé',
         'done' => 'Terminé',
     ];
-    protected $fillable = ['patient_id', 'doctor_id', 'date', 'time', 'reason', 'status'];
+    // Types de rendez-vous (colonne « type ») et leurs libellés
+    public const TYPES = [
+        'consultation' => 'Consultation',
+        'controle' => 'Contrôle',
+        'suivi' => 'Suivi',
+        'operation' => 'Opération',
+        'urgence' => 'Urgence',
+        'teleconsultation' => 'Téléconsultation',
+    ];
+    // Durées proposées (minutes)
+    public const DURATIONS = [15, 20, 30, 45, 60, 90, 120, 180];
+
+    protected $fillable = ['patient_id', 'doctor_id', 'date', 'time', 'type', 'duration', 'reason', 'status'];
     protected $casts = [
         'date' => 'date',
     ];
@@ -42,5 +54,24 @@ class Appointment extends Model
     public function hour(): string
     {
         return substr($this->time, 0, 5);
+    }
+
+    public function typeLabel(): string
+    {
+        return self::TYPES[$this->type ?? 'consultation'] ?? ucfirst((string) $this->type);
+    }
+
+    // Heure de fin au format 10:30 (heure + durée)
+    public function endHour(): string
+    {
+        return \Illuminate\Support\Carbon::createFromFormat('H:i', $this->hour())
+            ->addMinutes($this->duration ?: 30)->format('H:i');
+    }
+
+    // Durée lisible : 30 min, 1 h, 1 h 30
+    public function durationLabel(): string
+    {
+        $m = $this->duration ?: 30;
+        return $m < 60 ? "$m min" : intdiv($m, 60) . ' h' . ($m % 60 ? ' ' . ($m % 60) : '');
     }
 }

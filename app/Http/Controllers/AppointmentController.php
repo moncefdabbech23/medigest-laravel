@@ -33,13 +33,13 @@ class AppointmentController extends Controller
         $appointment = $doctor->appointments()->create($data + [
             'patient_id' => $patient->id,
             'status' => Appointment::PENDING,
+            'type' => 'consultation',
+            'duration' => $slotService->slotDuration($doctor, $data['date']),
         ]);
         UserNotification::send(
             $doctor->user_id,
-            'Nouvelle demande de ' . $request->user()->name . ' le ' . $appointment->date->format('d/m/Y') . '
-                à ' . $data['time'] . '.'
+            'Nouvelle demande de ' . $request->user()->name . ' le ' . $appointment->date->format('d/m/Y') . ' à ' . $data['time'] . '.'
         );
-        return to_route('my.appointment.index')->with('success', 'Demande envoyée. Le médecin doit la
-            confirmer.');
+        return to_route('my.appointment.index')->with('success', 'Demande envoyée. Le médecin doit la confirmer.');
     }
 }

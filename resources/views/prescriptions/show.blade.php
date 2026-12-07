@@ -12,9 +12,9 @@
     <style>
         body { font-family: Arial, sans-serif; color: #0f172a; max-width: 760px; margin: 30px auto; padding: 0
             20px; }
-        header { display: flex; justify-content: space-between; border-bottom: 3px solid #0d9488;
+        header { display: flex; justify-content: space-between; border-bottom: 3px solid #2563eb;
             padding-bottom: 12px; }
-        h1 { color: #0d9488; margin: 0; }
+        h1 { color: #2563eb; margin: 0; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
         th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; }
         .muted { color: #64748b; font-size: 14px; }

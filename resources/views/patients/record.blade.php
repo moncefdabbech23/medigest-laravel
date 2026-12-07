@@ -37,6 +37,9 @@
             @if ($consultation->notes)
                 <p class="text-slate-600">{{ $consultation->notes }}</p>
             @endif
+            @if ($canEdit && $appointment->doctor_id == auth()->user()->doctor?->id)
+                <a href="{{ route('doctor.consultation.edit', $consultation) }}" class="btn btn-primary mt-3 !py-2 text-xs"><i data-lucide="file-text" class="size-4"></i> Gérer ordonnance, analyses et radios</a>
+            @endif
             @if ($consultation->prescription)
                 <p class="mt-3 font-semibold">Ordonnance</p>
                 <ul class="list-disc pl-6 text-sm">

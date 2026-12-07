@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LabTest extends Model
 {
-    protected $fillable = ['consultation_id', 'patient_id', 'type', 'result'];
+    protected $fillable = ['consultation_id', 'patient_id', 'type', 'result', 'result_file'];
 
     // Une analyse appartient à une consultation
     public function consultation(): BelongsTo

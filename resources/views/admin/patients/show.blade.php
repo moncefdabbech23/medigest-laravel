@@ -17,8 +17,8 @@
     @empty
         <p class="text-slate-500">Aucun rendez-vous.</p>
     @endforelse
-    @if (Route::has('patient.record')) {{-- lien actif après l'étape B11 --}}
-        <a href="{{ route('patient.record', $patient) }}" class="btn-primary mt-6 inline-block">Voir le dossier
+    @if (Route::has('admin.patient.record'))
+        <a href="{{ route('admin.patient.record', $patient) }}" class="btn-primary mt-6 inline-block">Voir le dossier
             médical</a>
 
         
